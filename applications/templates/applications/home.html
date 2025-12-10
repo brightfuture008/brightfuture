@@ -1,0 +1,81 @@
+{% extends "applications/base.html" %}
+
+{% block title %}
+  Bright Skills Development Center - Home
+{% endblock %}
+
+{% block content %}
+  <main>
+    <section id="intro" class="intro">
+      <div class="container text-center">
+        <h2>Welcome to BRIGHT SKILLS DEVELOPMENT CENTER</h2>
+        <p class="lead mb-4">Your gateway to quality education and skill development.</p>
+        <a href="{% url 'applications:add_student' %}" class="btn btn-warning btn-lg shadow-sm">Apply Now</a>
+      </div>
+    </section>
+
+    <section id="courses" class="courses container my-5">
+      <h2 class="course-h">OUR COURSES</h2>
+      
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for course in courses %}
+          <div class="col">
+            <div class="card h-100 shadow-sm">
+              <div class="card-body">
+                <h3 class="card-title">{{ course.course_title }}</h3>
+                <p class="card-text">{{ course.course_description|truncatewords:20 }}</p>
+                <a href="{% url 'applications:course_detail' course.id %}" class="btn btn-sm btn-outline-info">Learn More &rarr;</a>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="col-12">
+            <div class="alert alert-info text-center" role="alert">
+              No courses available at the moment. Please check back later.
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section> 
+
+    <section id="about" class="about container my-5">
+      <h2 class="mb-4">ABOUT US</h2>
+      
+      <p class="lead text-center mb-5">
+        BRIGHT SKILLS DEVELOPMENT CENTER is dedicated to providing top-notch education and skill development programs to empower individuals for a brighter future. We believe in practical, hands-on learning guided by industry experts.
+      </p>
+
+      <div class="row text-center g-4">
+        
+        <div class="col-md-4">
+          <div class="p-4 bg-light rounded-3 h-100 shadow-sm border border-secondary">
+            <i class="bi bi-bullseye fs-1 text-success"></i>
+            <h3 class="card-title mt-3 mb-3">Our Mission</h3>
+            <p>To deliver high-quality, market-driven vocational and technical skills training that leads to immediate employment and entrepreneurship opportunities for our students.</p>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="p-4 bg-light rounded-3 h-100 shadow-sm border border-secondary">
+            <i class="bi bi-eye fs-1 text-primary"></i>
+            <h3 class="card-title mt-3 mb-3">Our Vision</h3>
+            <p>To be the leading skill development center in the region, recognized for innovation, excellence in training, and producing highly competent graduates ready for the global economy.</p>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="p-4 bg-light rounded-3 h-100 shadow-sm border border-secondary">
+            <i class="bi bi-people fs-1 text-danger"></i>
+            <h3 class="card-title mt-3 mb-3">Core Values</h3>
+            <ul class="list-unstyled text-start small">
+              <li><i class="bi bi-check-circle-fill text-success"></i> <strong>Excellence:</strong> Upholding the highest standards in education.</li>
+              <li><i class="bi bi-check-circle-fill text-success"></i> <strong>Integrity:</strong>  Operating with honesty and transparency.</li>
+              <li><i class="bi bi-check-circle-fill text-success"></i> <strong>Innovation:</strong> Continuously adapting curriculum to modern needs.</li>
+              <li><i class="bi bi-check-circle-fill text-success"></i><strong>Empowerment:</strong>  Fostering independence and critical thinking.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "applications/base.html" %}
+
+{% block title%}
+  COurse List
+{% endblock %}
+
+{% block content %}
+  <h2>Course List</h2>
+  <ul>
+    {% for course in courses %}
+      <li>
+        <a href="{% url 'applications:course_detail' course.id %}">{{ course.name }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+  <a href="{% url 'applications:add_course' %}">Add New Course</a>
+{% endblock %}

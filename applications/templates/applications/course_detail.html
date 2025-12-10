@@ -1,0 +1,13 @@
+{% extends "applications/base.html" %}
+
+{% block title %}
+  course Detail
+{% endblock  %}
+
+{% block content %}
+  <h2>Course Detail</h2>
+  <p><strong>Name:</strong> {{ course.name }}</p>
+  <p><strong>Description:</strong> {{ course.description }}</p>
+  <p><strong>Credits:</strong> {{ course.credits }}</p>
+  <a href="{% url 'applications:course_list' %}">Back to Course List</a>
+{% endblock %}
