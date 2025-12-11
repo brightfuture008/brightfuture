@@ -1,19 +1,31 @@
 from django import forms
-from .models import Students, Courses
+from .models import Student, Course, Region, District, Kitongoji
 
 class StudentForm(forms.ModelForm):
     class Meta:
-        model = Students
-        fields = ['fullname', 'email', 'phone', 'address', 'Courses']
+        model = Student
+        fields = ['fullname','email','gender','phone','course','region','district','kitongoji']
         widgets = {
-            'Courses': forms.CheckboxSelectMultiple(),
+            'gender': forms.Select(attrs={'class':'form-select'}),
+            'course': forms.Select(attrs={'class':'form-select select2-course'}),
+            'region': forms.Select(attrs={'class':'form-select cascade-region'}),
+            'district': forms.Select(attrs={'class':'form-select cascade-district'}),
+            'kitongoji': forms.Select(attrs={'class':'form-select cascade-kitongoji'}),
+            'phone': forms.TextInput(attrs={'class':'form-control'}),
+            'fullname': forms.TextInput(attrs={'class':'form-control'}),
+            'email': forms.EmailInput(attrs={'class':'form-control'}),
         }
 
 class CourseForm(forms.ModelForm):
     class Meta:
-        model = Courses
-        fields = '__all__'
+        model = Course
+        fields = ['course_id','title','lecturer','duration_months','cost','description']
         widgets = {
-            'enrolled_students': forms.CheckboxSelectMultiple(),
+            'title': forms.TextInput(attrs={'class':'form-control'}),
+            'lecturer': forms.TextInput(attrs={'class':'form-control'}),
+            'duration_months': forms.NumberInput(attrs={'class':'form-control','min':1}),
+            'cost': forms.NumberInput(attrs={'class':'form-control','step':'0.01'}),
+            'description': forms.Textarea(attrs={'class':'form-control','rows':4}),
+            'course_id': forms.TextInput(attrs={'class':'form-control'}),
         }
 

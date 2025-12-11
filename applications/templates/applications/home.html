@@ -14,29 +14,31 @@
       </div>
     </section>
 
-    <section id="courses" class="courses container my-5">
-      <h2 class="course-h">OUR COURSES</h2>
-      
-      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+     <section class="course-list container my-5">
+      <h2>Available Courses</h2>
+      <ul>
         {% for course in courses %}
-          <div class="col">
-            <div class="card h-100 shadow-sm">
-              <div class="card-body">
-                <h3 class="card-title">{{ course.course_title }}</h3>
-                <p class="card-text">{{ course.course_description|truncatewords:20 }}</p>
-                <a href="{% url 'applications:course_detail' course.id %}" class="btn btn-sm btn-outline-info">Learn More &rarr;</a>
+        <li>
+          <a href="{% url 'applications:course_detail' course.id %}">
+            <div class="course-card">
+              <div class="course-card-left">
+                <h3 class="card-title">{{ course.title }}</h3>
+                <p class="small muted">{{ course.course_id }} • Lecturer: {{ course.lecturer }}</p>
+              </div>
+              <div class="course-card-right">
+                <p class="course-duration">{{ course.duration_months }} month{{ course.duration_months|pluralize }}</p>
+                <p class="course-cost">Tsh {{ course.cost|floatformat:2 }}</p>
               </div>
             </div>
-          </div>
+          </a>
+        </li>
         {% empty %}
-          <div class="col-12">
-            <div class="alert alert-info text-center" role="alert">
-              No courses available at the moment. Please check back later.
-            </div>
-          </div>
+        <li>No courses available.</li>
         {% endfor %}
-      </div>
-    </section> 
+      </ul>
+    </section>
+      
+      
 
     <section id="about" class="about container my-5">
       <h2 class="mb-4">ABOUT US</h2>
@@ -77,5 +79,7 @@
         </div>
       </div>
     </section>
+
+   
   </main>
 {% endblock %}

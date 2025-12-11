@@ -10,22 +10,25 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
+from django.core.management.utils import get_random_secret_key
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
+# Debug toggle from env (default to True for local dev)
+DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-_xtt47$nd!)$p250ucylsb758u-d-suir@k*d$j41t6vrxf2$y'
+# Use env secret in production; if DEBUG, generate a temporary secret
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or (get_random_secret_key() if DEBUG else None)
+if not SECRET_KEY:
+    raise RuntimeError("DJANGO_SECRET_KEY environment variable required for production")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', '0') == '1'
 
-ALLOWED_HOSTS = ['a618d2d72501.ngrok-free.app','127.0.0.1','localhost']
+ALLOWED_HOSTS = os.environ.get('.pythonanywhere.com', '127.0.0.1').split(',')
 
 
 # Application definition
@@ -43,15 +46,28 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 ]
 
+# detect whitenoise availability (dev-safe)
+try:
+    import whitenoise  # just to check availability
+    USE_WHITENOISE = True
+except Exception:
+    USE_WHITENOISE = False
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # conditionally add WhiteNoise in production if package available
+    # 'whitenoise.middleware.WhiteNoiseMiddleware' will be inserted below if present
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+if USE_WHITENOISE:
+    # insert after SecurityMiddleware
+    MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
 
 ROOT_URLCONF = 'baseapp.urls'
 
@@ -118,4 +134,36 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Only set whitenoise storage if package available
+if USE_WHITENOISE:
+    STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+else:
+    # fallback (Django default) — remove this if you prefer another storage
+    STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.StaticFilesStorage'
+
+
+# Security - production
+SECURE_SSL_REDIRECT = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SECURE_HSTS_SECONDS = 31536000  # 1 year
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_HSTS_PRELOAD = True
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+
+# Trusted origins for POST/CSRF (use https)
+CSRF_TRUSTED_ORIGINS = ['https://yourusername.pythonanywhere.com']
+
+
+# Logging minimal example
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'file': {'class': 'logging.FileHandler', 'filename': BASE_DIR / 'django.log'}},
+    'root': {'handlers': ['file'], 'level': 'WARNING'},
+}
